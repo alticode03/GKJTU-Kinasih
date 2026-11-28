@@ -119,7 +119,7 @@
       var html = '';
       renungan.forEach(function(item) {
         var storedName = item.image_name || item.imageName || '';
-        var title = item.title || 'Renungan Harian';
+        var title = item.title || storedName.replace(/\.[^.]+$/, '').replace(/^renungan[_-]/i, '').replace(/[_-]\d{4}-\d{2}-\d{2}.*$/, '').replace(/[_-]+/g, ' ').trim() || 'Renungan Harian';
         var image = item.image_url || item.imageUrl || item.imageData || '';
         var fileName = storedName;
         var isPdf = image && (/\.pdf(?:$|\?)/i.test(image) || /\.pdf$/i.test(fileName));
