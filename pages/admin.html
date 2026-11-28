@@ -236,26 +236,6 @@
       </div>
 
       <!-- PANEL PENGUMUMAN -->
-      <div id="panel-pengumuman" class="admin-panel">
-        <div class="admin-card">
-          <h3 style="margin-bottom: 1rem;" id="pengumumanFormTitle">Tambah Pengumuman</h2>
-          <form class="auth-form" onsubmit="savePengumuman(event)">
-            <input type="hidden" id="pengumumanId">
-            <div class="form-group">
-              <label>Isi Pengumuman</label>
-              <textarea id="pengumumanContent" required rows="6" placeholder="Contoh: Ibadah doa bersama akan dilaksanakan pada Jumat, 19.00 WIB di GKJTU Kinasih."></textarea>
-            </div>
-            <div style="display: flex; gap: 0.5rem;">
-              <button type="submit" class="btn-primary" id="savePengumumanButton">Simpan Pengumuman</button>
-              <button type="button" class="btn-soft" id="cancelEditPengumuman" style="display: none;" onclick="cancelEditPengumuman()">Batal</button>
-            </div>
-          </form>
-        </div>
-        <h2 style="margin-bottom: 1rem;">Daftar Pengumuman</h2>
-        <div id="adminPengumumanList"></div>
-      </div>
-
-      <!-- PANEL PENGUMUMAN -->
       <div id="panel-informasi" class="admin-panel">
         <div class="admin-card">
           <h3 style="margin-bottom: 1rem;" id="informasiFormTitle">Tambah Pengumuman</h2>
@@ -460,7 +440,6 @@
         p.classList.remove('active');
       });
       document.getElementById('panel-' + tab).classList.add('active');
-      if (tab === 'informasi') document.getElementById('panel-pengumuman').classList.add('active');
 
       // Update active nav link
       document.querySelectorAll('.admin-nav-link').forEach(function(link) {
@@ -514,152 +493,6 @@
         if (adminMenuToggle) { adminMenuToggle.setAttribute('aria-expanded', 'false'); adminMenuToggle.focus(); }
       }
     });
-
-    async function renderAdminPengumuman() {
-      var items = [];
-      try { items = await DB.reload('pengumuman'); } catch (error) { showToast(error.message, 'error'); }
-      var html = '';
-      items.forEach(function(item) {
-        var date = new Date(item.created_at);
-        var dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-        var preview = item.content.length > 100 ? item.content.substring(0, 100) + '...' : item.content;
-        html += '<div class="admin-item" style="display: flex; justify-content: space-between; align-items: start; padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem;"><div style="flex: 1;"><div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">' + dateStr + '</div><p style="margin: 0; line-height: 1.6;">' + escapeHtml(preview) + '</p></div><div style="display: flex; gap: 0.5rem;"><button class="btn-sm btn-soft" onclick="editPengumuman(\'' + item.id + '\')">Edit</button><button class="btn-sm btn-danger" onclick="deleteItem(\'pengumuman\',\'' + item.id + '\')">Hapus</button></div></div>';
-      });
-      document.getElementById('adminPengumumanList').innerHTML = html || '<p style="color:var(--muted);">Belum ada pengumuman.</p>';
-    }
-
-    async function savePengumuman(e) {
-      e.preventDefault();
-      var id = document.getElementById('pengumumanId').value;
-      var content = document.getElementById('pengumumanContent').value.trim();
-      var button = document.getElementById('savePengumumanButton');
-      button.disabled = true;
-      try {
-        if (id) {
-          await DB.update('pengumuman', id, { content: content });
-          showToast('Pengumuman berhasil diperbarui', 'success');
-        } else {
-          await DB.add('pengumuman', { content: content });
-          showToast('Pengumuman berhasil ditambahkan', 'success');
-        }
-        e.target.reset();
-        document.getElementById('pengumumanId').value = '';
-        document.getElementById('pengumumanFormTitle').textContent = 'Tambah Pengumuman';
-        document.getElementById('cancelEditPengumuman').style.display = 'none';
-        await renderAdminPengumuman();
-      } catch (error) {
-        showToast('Gagal menyimpan pengumuman: ' + error.message, 'error');
-      } finally {
-        button.disabled = false;
-      }
-    }
-
-    async function editPengumuman(id) {
-      var rows = await DB.reload('pengumuman', '?select=*&id=eq.' + encodeURIComponent(id));
-      var content = rows && rows[0] ? rows[0].content : '';
-      document.getElementById('pengumumanId').value = id;
-      document.getElementById('pengumumanContent').value = content;
-      document.getElementById('pengumumanFormTitle').textContent = 'Edit Pengumuman';
-      document.getElementById('cancelEditPengumuman').style.display = 'inline-block';
-      document.getElementById('panel-pengumuman').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function cancelEditPengumuman() {
-      document.getElementById('pengumumanId').value = '';
-      document.getElementById('pengumumanContent').value = '';
-      document.getElementById('pengumumanFormTitle').textContent = 'Tambah Pengumuman';
-      document.getElementById('cancelEditPengumuman').style.display = 'none';
-    }
-
-    async function renderAdminFormulir() {
-      var items = [];
-      try { items = await DB.reload('formulir'); } catch (error) { showToast(error.message, 'error'); }
-      var html = '';
-      items.forEach(function(item) {
-        html += '<div class="admin-item"><div><strong>' + escapeHtml(item.nama) + '</strong></div><div style="display: flex; gap: 0.5rem;"><button class="btn-sm btn-soft" onclick="editFormulir(\'' + item.id + '\')">Edit</button><button class="btn-sm btn-danger" onclick="deleteItem(\'formulir\',\'' + item.id + '\')">Hapus</button></div></div>';
-      });
-      document.getElementById('adminFormulirList').innerHTML = html || '<p style="color:var(--muted);">Belum ada formulir.</p>';
-    }
-
-    async function saveFormulir(e) {
-      e.preventDefault();
-      var id = document.getElementById('formulirId').value;
-      var nama = document.getElementById('formulirNama').value.trim();
-      var button = document.getElementById('saveFormulirButton');
-      button.disabled = true;
-      try {
-        if (id) {
-          await DB.update('formulir', id, { nama: nama });
-          showToast('Formulir berhasil diperbarui', 'success');
-        } else {
-          await DB.add('formulir', { nama: nama });
-          showToast('Formulir berhasil ditambahkan', 'success');
-        }
-        e.target.reset();
-        document.getElementById('formulirId').value = '';
-        document.getElementById('formulirFormTitle').textContent = 'Tambah Jenis Formulir';
-        document.getElementById('cancelEditFormulir').style.display = 'none';
-        await renderAdminFormulir();
-      } catch (error) {
-        showToast('Gagal menyimpan formulir: ' + error.message, 'error');
-      } finally {
-        button.disabled = false;
-      }
-    }
-
-    async function editFormulir(id) {
-      var rows = await DB.reload('formulir', '?select=*&id=eq.' + encodeURIComponent(id));
-      var nama = rows && rows[0] ? rows[0].nama : '';
-      document.getElementById('formulirId').value = id;
-      document.getElementById('formulirNama').value = nama;
-      document.getElementById('formulirFormTitle').textContent = 'Edit Jenis Formulir';
-      document.getElementById('cancelEditFormulir').style.display = 'inline-block';
-      document.getElementById('panel-formulir').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function cancelEditFormulir() {
-      document.getElementById('formulirId').value = '';
-      document.getElementById('formulirNama').value = '';
-      document.getElementById('formulirFormTitle').textContent = 'Tambah Jenis Formulir';
-      document.getElementById('cancelEditFormulir').style.display = 'none';
-    }
-
-    async function renderAdminWarta() {
-      var items = [];
-      try { items = await DB.reload('warta'); } catch (error) { showToast(error.message, 'error'); }
-      var html = '';
-      items.forEach(function(item) {
-        var pdfUrl = item.pdf_url || item.pdfData;
-        var pdfLink = pdfUrl ? '<a href="' + pdfUrl + '" target="_blank" rel="noopener" class="btn-sm btn-soft" style="margin-left: 8px;">Lihat PDF</a>' : '';
-        html += '<div class="admin-item"><div><strong>' + escapeHtml(item.title) + '</strong> <span style="color:var(--muted); font-size:.85rem;">(' + escapeHtml(item.date) + ')</span></div><div class="admin-item-actions">' + pdfLink + '<button class="btn-sm btn-danger" onclick="deleteItem(\'warta\',\'' + item.id + '\')">Hapus</button></div></div>';
-      });
-      document.getElementById('adminWartaList').innerHTML = html || '<p style="color:var(--muted);">Belum ada data warta.</p>';
-    }
-
-    async function saveWarta(e) {
-      e.preventDefault();
-      if (!selectedWartaPhoto) { showToast('Silakan pilih gambar atau PDF warta', 'error'); return; }
-      var button = e.target.querySelector('button[type="submit"]'); button.disabled = true;
-      try { var date = document.getElementById('wartaDate').value, title = document.getElementById('wartaTitle').value.trim(); if (selectedWartaPhoto.type === 'application/pdf') { var pdfUrl = await DB.upload('warta', DB.filename(selectedWartaPhoto.name, '.pdf'), selectedWartaPhoto, 'application/pdf'); await DB.add('warta', { title: title, date: date, pdf_url: pdfUrl, pdf_name: selectedWartaPhoto.name }); } else { var compressed = await ImageCompressor.compress(selectedWartaPhoto); var response = await fetch(GOOGLE_DRIVE_WARTA_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, photo: { data: compressed.dataUrl } }) }); if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status); var result = await response.json(); if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Warta ke Google Drive gagal.'); await DB.add('warta', { title: title, date: date, photo_name: result.photoUrl }); } e.target.reset(); selectedWartaPhoto = null; document.getElementById('wartaPhotoPreview').innerHTML = ''; showToast('Warta tersimpan', 'success'); await renderAdminWarta(); } catch (error) { showToast('Gagal menyimpan warta: ' + error.message, 'error'); } finally { button.disabled = false; }
-    }
-
-    async function renderAdminRenungan() {
-      var items = [];
-      try { items = await DB.reload('renungan'); } catch (error) { showToast(error.message, 'error'); }
-      var html = '';
-      items.forEach(function(item) {
-        var label = item.title || 'Renungan';
-        html += '<div class="admin-item"><div><strong>' + escapeHtml(label) + '</strong> <span style="color:var(--muted); font-size:.85rem;">(' + escapeHtml(item.date) + ')</span></div><button class="btn-sm btn-danger" onclick="deleteItem(\'renungan\',\'' + item.id + '\')">Hapus</button></div>';
-      });
-      document.getElementById('adminRenunganList').innerHTML = html || '<p style="color:var(--muted);">Belum ada data renungan.</p>';
-    }
-
-    async function saveRenungan(e) {
-      e.preventDefault();
-      if (!selectedRenunganFile) { showToast('Silakan pilih gambar atau PDF renungan', 'error'); return; }
-      var button = e.target.querySelector('button[type="submit"]'); button.disabled = true;
-      try { var date = document.getElementById('renunganDate').value, title = document.getElementById('renunganTitle').value.trim(); if (selectedRenunganFile.type === 'application/pdf') { var pdfUrl = await DB.upload('renungan', DB.filename(selectedRenunganFile.name, '.pdf'), selectedRenunganFile, 'application/pdf'); await DB.add('renungan', { title: title, date: date, image_url: pdfUrl, image_name: selectedRenunganFile.name }); } else { var compressed = await ImageCompressor.compress(selectedRenunganFile); var response = await fetch(GOOGLE_DRIVE_RENUNGAN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, title: title, photo: { data: compressed.dataUrl } }) }); if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status); var result = await response.json(); if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Renungan ke Google Drive gagal.'); await DB.add('renungan', { title: title, date: date, image_url: result.photoUrl, image_name: result.fileName || '' }); } e.target.reset(); selectedRenunganFile = null; document.getElementById('renunganImagePreview').innerHTML = ''; showToast('Renungan tersimpan', 'success'); await renderAdminRenungan(); } catch (error) { showToast('Gagal menyimpan renungan: ' + error.message, 'error'); } finally { button.disabled = false; }
-    }
 
     async function renderAdminJadwal() {
       var items = await DB.reload('jadwal');
@@ -1075,7 +908,7 @@
       try {
         await Promise.all([
           renderAdminWarta(), renderAdminRenungan(), renderAdminJadwal(),
-          renderAdminEvent(), renderAdminKepemimpinan(), renderAdminPengumuman(),
+          renderAdminEvent(), renderAdminKepemimpinan(),
           renderAdminFormulir(), renderAdminGaleri(), loadInformasi(), initInformasiForm()
         ]);
       } catch (error) {
