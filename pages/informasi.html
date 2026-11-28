@@ -121,8 +121,7 @@
     // ===== LOAD DATA =====
     document.addEventListener('DOMContentLoaded', async function() {
       try {
-        var data = await Promise.all([DB.reload('informasi', '?select=*&status=eq.published&order=date.desc,id.desc&limit=20'), DB.reload('pengumuman', '?select=*&order=created_at.desc,id.desc&limit=20')]);
-        allInformasi = data[0].concat(data[1].map(function(item) { return { date: item.created_at || '', title: 'Pengumuman', content: item.content }; })).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+        allInformasi = await DB.reload('informasi', '?select=*&status=eq.published&order=date.desc,id.desc&limit=20');
         renderInformasi();
       } catch (err) {
         console.error('Gagal memuat informasi:', err);

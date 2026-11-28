@@ -326,8 +326,7 @@
 
       // Latest announcement
       try {
-        var data = await Promise.all([DB.reload('informasi', '?select=*&status=eq.published&order=date.desc,id.desc'), DB.reload('pengumuman', '?select=*&order=created_at.desc,id.desc')]);
-         var informasiList = data[0].concat(data[1].map(function(item) { return { date: item.created_at || '', title: 'Pengumuman', content: item.content }; })).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 1);
+        var informasiList = (await DB.reload('informasi', '?select=*&status=eq.published&order=date.desc,id.desc')).slice(0, 1);
         if (informasiList && informasiList.length > 0) {
           var latest = informasiList[0];
           var dateObj = new Date(latest.date);
