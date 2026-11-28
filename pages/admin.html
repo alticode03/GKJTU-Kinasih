@@ -235,15 +235,15 @@
         <div id="adminKepemimpinanList"></div>
       </div>
 
-      <!-- PANEL PENGUMUMAN: informasi umum + pengumuman duka -->
+      <!-- PANEL PENGUMUMAN -->
       <div id="panel-pengumuman" class="admin-panel">
         <div class="admin-card">
-          <h3 style="margin-bottom: 1rem;" id="pengumumanFormTitle">Tambah Pengumuman Duka</h2>
+          <h3 style="margin-bottom: 1rem;" id="pengumumanFormTitle">Tambah Pengumuman</h2>
           <form class="auth-form" onsubmit="savePengumuman(event)">
             <input type="hidden" id="pengumumanId">
             <div class="form-group">
               <label>Isi Pengumuman</label>
-              <textarea id="pengumumanContent" required rows="6" placeholder="Contoh: Dengan berduka cita kami mengabarkan bahwa Bapak/Ibu [nama] telah dipanggil Tuhan pada hari [tanggal]. Keluarga besar GKJTU Kinasih turut berduka cita..."></textarea>
+              <textarea id="pengumumanContent" required rows="6" placeholder="Contoh: Ibadah doa bersama akan dilaksanakan pada Jumat, 19.00 WIB di GKJTU Kinasih."></textarea>
             </div>
             <div style="display: flex; gap: 0.5rem;">
               <button type="submit" class="btn-primary" id="savePengumumanButton">Simpan Pengumuman</button>
@@ -251,7 +251,7 @@
             </div>
           </form>
         </div>
-        <h2 style="margin-bottom: 1rem;">Daftar Pengumuman Duka</h2>
+        <h2 style="margin-bottom: 1rem;">Daftar Pengumuman</h2>
         <div id="adminPengumumanList"></div>
       </div>
 
