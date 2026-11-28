@@ -28,19 +28,19 @@
       <button type="button" class="admin-nav-link" data-admin-tab="renungan" onclick="switchTabAdmin('renungan')">Renungan</button>
       <button type="button" class="admin-nav-link" data-admin-tab="jadwal" onclick="switchTabAdmin('jadwal')">Jadwal Ibadah</button>
       <button type="button" class="admin-nav-link" data-admin-tab="event" onclick="switchTabAdmin('event')">Event</button>
-      
+
       <!-- Dropdown Lainnya -->
       <div class="admin-dropdown-wrapper">
         <button type="button" class="admin-nav-link admin-dropdown-toggle" aria-expanded="false" aria-controls="adminDropdownMenu" onclick="toggleAdminDropdown(event)">Lainnya ▾</button>
         <div class="admin-dropdown-menu" id="adminDropdownMenu">
-          <a href="#" class="admin-dropdown-link" data-admin-tab="informasi" onclick="event.preventDefault(); switchTabAdmin('informasi'); toggleAdminDropdown()">Informasi</a>
+          <a href="#" class="admin-dropdown-link" data-admin-tab="informasi" onclick="event.preventDefault(); switchTabAdmin('informasi'); toggleAdminDropdown()">Pengumuman</a>
           <a href="#" class="admin-dropdown-link" data-admin-tab="galeri" onclick="event.preventDefault(); switchTabAdmin('galeri'); toggleAdminDropdown()">Galeri</a>
           <a href="#" class="admin-dropdown-link" data-admin-tab="kepemimpinan" onclick="event.preventDefault(); switchTabAdmin('kepemimpinan'); toggleAdminDropdown()">Kepemimpinan</a>
-          <a href="#" class="admin-dropdown-link" data-admin-tab="pengumuman" onclick="event.preventDefault(); switchTabAdmin('pengumuman'); toggleAdminDropdown()">Pengumuman Duka</a>
+
           <a href="#" class="admin-dropdown-link" data-admin-tab="formulir" onclick="event.preventDefault(); switchTabAdmin('formulir'); toggleAdminDropdown()">Formulir Jemaat</a>
         </div>
       </div>
-      
+
       <a href="javascript:void(0)" class="admin-nav-link logout" onclick="handleLogout()">Logout</a>
     </nav>
   </header>
@@ -73,7 +73,7 @@
         <button class="admin-tab" onclick="switchTab('jadwal')">Jadwal Ibadah</button>
         <button class="admin-tab" onclick="switchTab('event')">Event</button>
         <button class="admin-tab" onclick="switchTab('kepemimpinan')">Kepemimpinan</button>
-        <button class="admin-tab" onclick="switchTab('informasi')">Informasi</button>
+        <button class="admin-tab" onclick="switchTab('informasi')">Pengumuman</button>
         <button class="admin-tab" onclick="switchTab('galeri')">Galeri</button>
         <button class="admin-tab" onclick="switchTab('formulir')">Formulir Jemaat</button>
       </div>
@@ -235,10 +235,10 @@
         <div id="adminKepemimpinanList"></div>
       </div>
 
-      <!-- PANEL PENGUMUMAN -->
+      <!-- PANEL PENGUMUMAN: informasi umum + pengumuman duka -->
       <div id="panel-pengumuman" class="admin-panel">
         <div class="admin-card">
-          <h3 style="margin-bottom: 1rem;" id="pengumumanFormTitle">Tambah Pengumuman</h2>
+          <h3 style="margin-bottom: 1rem;" id="pengumumanFormTitle">Tambah Pengumuman Duka</h2>
           <form class="auth-form" onsubmit="savePengumuman(event)">
             <input type="hidden" id="pengumumanId">
             <div class="form-group">
@@ -251,14 +251,14 @@
             </div>
           </form>
         </div>
-        <h2 style="margin-bottom: 1rem;">Daftar Pengumuman</h2>
+        <h2 style="margin-bottom: 1rem;">Daftar Pengumuman Duka</h2>
         <div id="adminPengumumanList"></div>
       </div>
 
-      <!-- PANEL INFORMASI -->
+      <!-- PANEL PENGUMUMAN -->
       <div id="panel-informasi" class="admin-panel">
         <div class="admin-card">
-          <h3 style="margin-bottom: 1rem;" id="informasiFormTitle">Tambah Informasi</h2>
+          <h3 style="margin-bottom: 1rem;" id="informasiFormTitle">Tambah Pengumuman</h2>
           <form class="auth-form" onsubmit="saveInformasi(event)">
             <input type="hidden" id="informasiId">
             <div class="form-group">
@@ -266,12 +266,12 @@
               <input type="date" id="informasiDate" required>
             </div>
             <div class="form-group">
-              <label>Judul Informasi</label>
+              <label>Judul Pengumuman</label>
               <input type="text" id="informasiTitle" required placeholder="Contoh: Jadwal Ibadah Bulan November 2026">
             </div>
 
             <div class="form-group">
-              <label>Deskripsi Informasi</label>
+              <label>Isi Pengumuman</label>
               <!-- Toolbar -->
               <div style="display: flex; gap: 4px; margin-bottom: 8px; padding: 8px; background: var(--bg-alt, #f5f5f5); border: 1px solid var(--border, #ddd); border-bottom: none; border-radius: 6px 6px 0 0; flex-wrap: wrap;">
                 <button type="button" onclick="formatText('bold')" style="font-weight: bold; width: 32px; height: 32px; border: 1px solid var(--border, #ccc); background: #fff; border-radius: 4px; cursor: pointer;" title="Bold">B</button>
@@ -286,12 +286,12 @@
               <div id="informasiContent" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Tulis informasi di sini..." style="min-height: 200px; padding: 12px; border: 1px solid var(--border, #ddd); border-radius: 0 0 6px 6px; background: #fff; font-family: inherit; font-size: 0.95rem; line-height: 1.6; overflow-y: auto;" placeholder="Tulis informasi di sini..."></div>
             </div>
             <div style="display: flex; gap: 0.5rem;">
-              <button type="submit" class="btn-primary" id="saveInformasiButton">Simpan Informasi</button>
+              <button type="submit" class="btn-primary" id="saveInformasiButton">Simpan Pengumuman</button>
               <button type="button" class="btn-soft" id="cancelEditInformasi" style="display: none;" onclick="cancelEditInformasi()">Batal</button>
             </div>
           </form>
         </div>
-        <h2 style="margin-bottom: 1rem;">Daftar Informasi</h2>
+        <h2 style="margin-bottom: 1rem;">Daftar Pengumuman</h2>
         <div id="adminInformasiList"></div>
       </div>
 
@@ -460,12 +460,13 @@
         p.classList.remove('active');
       });
       document.getElementById('panel-' + tab).classList.add('active');
-      
+      if (tab === 'informasi') document.getElementById('panel-pengumuman').classList.add('active');
+
       // Update active nav link
       document.querySelectorAll('.admin-nav-link').forEach(function(link) {
         link.classList.remove('active');
       });
-      
+
       // Find and activate the corresponding nav link
       var navLink = document.querySelector('[data-admin-tab="' + tab + '"]');
       if (navLink) navLink.classList.add('active');
@@ -1047,7 +1048,7 @@
         });
         renderJadwalCalendar();
       }
-      
+
       var adminMenuToggle = document.getElementById('adminMenuToggle');
       var adminNav = document.getElementById('adminNav');
       if (adminMenuToggle && adminNav) {
@@ -1055,7 +1056,7 @@
           var isOpen = adminNav.classList.toggle('open');
           adminMenuToggle.setAttribute('aria-expanded', String(isOpen));
         });
-        
+
         var links = adminNav.querySelectorAll('.admin-nav-link:not(.admin-dropdown-toggle), .admin-dropdown-link');
         links.forEach(function(link) {
           link.addEventListener('click', function() {

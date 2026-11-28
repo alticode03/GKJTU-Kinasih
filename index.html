@@ -161,7 +161,7 @@
           </div>
           <p id="latestAnnouncementText" style="margin: 0; font-size: 0.9rem; line-height: 1.5; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Sedang mengambil pengumuman terbaru untuk Anda…</p>
           <div style="margin-top: 0.5rem; text-align: right;">
-            <a href="/informasi" style="font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.85); text-decoration: none;">Lihat Semua Informasi →</a>
+            <a href="/informasi" style="font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.85); text-decoration: none;">Lihat Semua Pengumuman →</a>
           </div>
         </div>
       </div>
@@ -326,7 +326,8 @@
 
       // Latest announcement
       try {
-        var informasiList = await DB.reload('informasi', '?select=*&status=eq.published&order=date.desc,id.desc&limit=1');
+        var data = await Promise.all([DB.reload('informasi', '?select=*&status=eq.published&order=date.desc,id.desc'), DB.reload('pengumuman', '?select=*&order=created_at.desc,id.desc')]);
+         var informasiList = data[0].concat(data[1].map(function(item) { return { date: item.created_at || '', title: 'Pengumuman', content: item.content }; })).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 1);
         if (informasiList && informasiList.length > 0) {
           var latest = informasiList[0];
           var dateObj = new Date(latest.date);

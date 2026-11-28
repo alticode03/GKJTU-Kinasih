@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="/assets/images/icon.png">
   <link rel="apple-touch-icon" href="/assets/images/icon.png">
-  <title>Informasi - GKJTU Kinasih</title>
+  <title>Pengumuman - GKJTU Kinasih</title>
   <meta name="description" content="Warta gereja, pengumuman, dan informasi pelayanan GKJTU Kinasih.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://gkjtu-kinasih.web.app/informasi">
@@ -49,12 +49,12 @@
   <main class="page-section">
     <div class="section-head section-head-left">
       <a href="/" class="back-link">← Beranda</a>
-      <h2>Informasi Gereja</h2>
-      <p style="margin: 0;">Warta, pengumuman, dan informasi pelayanan GKJTU Kinasih</p>
+      <h2>Pengumuman Gereja</h2>
+      <p style="margin: 0;">Pengumuman dan informasi pelayanan GKJTU Kinasih</p>
     </div>
 
     <section class="informasi-section">
-      <h3 class="informasi-section-title">Informasi</h3>
+      <h3 class="informasi-section-title">Pengumuman</h3>
       <div id="informasiList"></div>
     </section>
   </main>
@@ -105,7 +105,7 @@
       var container = document.getElementById('informasiList');
       container.innerHTML = '';
       if (!Array.isArray(allInformasi) || allInformasi.length === 0) {
-        container.innerHTML = '<p style="color:var(--muted);padding:1rem 0;">Belum ada informasi.</p>';
+        container.innerHTML = '<p style="color:var(--muted);padding:1rem 0;">Belum ada pengumuman.</p>';
         return;
       }
       allInformasi.forEach(function(item) {
@@ -121,7 +121,8 @@
     // ===== LOAD DATA =====
     document.addEventListener('DOMContentLoaded', async function() {
       try {
-        allInformasi = await DB.reload('informasi', '?select=*&order=date.desc&limit=20');
+        var data = await Promise.all([DB.reload('informasi', '?select=*&status=eq.published&order=date.desc,id.desc&limit=20'), DB.reload('pengumuman', '?select=*&order=created_at.desc,id.desc&limit=20')]);
+        allInformasi = data[0].concat(data[1].map(function(item) { return { date: item.created_at || '', title: 'Pengumuman', content: item.content }; })).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
         renderInformasi();
       } catch (err) {
         console.error('Gagal memuat informasi:', err);
