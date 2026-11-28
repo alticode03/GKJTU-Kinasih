@@ -114,10 +114,6 @@
               <input type="text" id="renunganTitle" required placeholder="Contoh: Pengharapan dalam Kristus">
             </div>
             <div class="form-group">
-              <label>Tanggal</label>
-              <input type="date" id="renunganDate" required>
-            </div>
-            <div class="form-group">
               <label>Upload Berkas Renungan</label>
               <input type="file" id="renunganImageFile" accept="image/jpeg,image/png,image/webp,application/pdf" class="file-input" hidden>
               <label for="renunganImageFile" class="file-input-label">📎 Pilih gambar atau PDF</label>
@@ -553,8 +549,9 @@
       var html = '';
       items.forEach(function(item) {
         var pdfUrl = item.pdf_url || item.pdfData;
-        var pdfLink = pdfUrl ? '<a href="' + pdfUrl + '" target="_blank" rel="noopener" class="btn-sm btn-soft" style="margin-left: 8px;">Lihat PDF</a>' : '';
-        html += '<div class="admin-item"><div><strong>' + escapeHtml(item.title) + '</strong> <span style="color:var(--muted); font-size:.85rem;">(' + escapeHtml(item.date) + ')</span></div><div class="admin-item-actions">' + pdfLink + '<button class="btn-sm btn-danger" onclick="deleteItem(\'warta\',\'' + item.id + '\')">Hapus</button></div></div>';
+        var pdfLink = pdfUrl ? '<a href="' + pdfUrl + '" target="_blank" rel="noopener" class="btn-sm btn-soft" style="margin-left: 8px;">Lihat File</a>' : '';
+        var date = String(item.date || item.created_at || '').slice(0, 10);
+        html += '<div class="admin-item"><div><strong>' + escapeHtml(item.title) + '</strong> <span style="color:var(--muted); font-size:.85rem;">(' + escapeHtml(date) + ')</span></div><div class="admin-item-actions">' + pdfLink + '<button class="btn-sm btn-danger" onclick="deleteItem(\'warta\',\'' + item.id + '\')">Hapus</button></div></div>';
       });
       document.getElementById('adminWartaList').innerHTML = html || '<p style="color:var(--muted);">Belum ada data warta.</p>';
     }
@@ -591,13 +588,13 @@
       if (!selectedRenunganFile) { showToast('Silakan pilih gambar atau PDF renungan', 'error'); return; }
       var button = e.target.querySelector('button[type="submit"]'); button.disabled = true;
       try {
-        var date = document.getElementById('renunganDate').value, title = document.getElementById('renunganTitle').value.trim();
+        var date = new Date().toISOString().slice(0, 10), title = document.getElementById('renunganTitle').value.trim();
         var dataUrl = selectedRenunganFile.type === 'application/pdf' ? await new Promise(function(resolve, reject) { var reader = new FileReader(); reader.onload = function() { resolve(reader.result); }; reader.onerror = reject; reader.readAsDataURL(selectedRenunganFile); }) : (await ImageCompressor.compress(selectedRenunganFile)).dataUrl;
         var response = await fetch(GOOGLE_DRIVE_RENUNGAN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, title: title, photo: { data: dataUrl, name: selectedRenunganFile.name, mimeType: selectedRenunganFile.type || 'image/webp' } }) });
         if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status);
         var result = await response.json();
         if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Renungan ke Google Drive gagal.');
-        await DB.add('renungan', { title: title, date: date, image_url: result.photoUrl, image_name: result.fileName || selectedRenunganFile.name });
+        await DB.add('renungan', { date: date, image_url: result.photoUrl, image_name: title });
         e.target.reset(); selectedRenunganFile = null; document.getElementById('renunganImagePreview').innerHTML = ''; showToast('Renungan tersimpan', 'success'); await renderAdminRenungan();
       } catch (error) { showToast('Gagal menyimpan renungan: ' + error.message, 'error'); } finally { button.disabled = false; }
     }
