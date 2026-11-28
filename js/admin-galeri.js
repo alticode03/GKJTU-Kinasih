@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var files = Array.from(photosInput.files || []).slice(0, 3 - selectedGaleriPhotos.length);
     Promise.all(files.map(function(file) {
       return ImageCompressor.compress(file).then(function(result) {
-        selectedGaleriPhotos.push({ name: file.name.replace(/\.[^.]+$/, '') + '.webp', dataUrl: result.dataUrl });
+        selectedGaleriPhotos.push({ name: file.name.replace(/\.[^.]+$/, '') + (result.isPdf ? '.pdf' : '.webp'), dataUrl: result.dataUrl, isPdf: result.isPdf || false });
       });
     })).then(renderGaleriPhotoPreviews).catch(function(error) { showToast('Gagal kompres foto: ' + error.message, 'error'); });
   });
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function renderGaleriPhotoPreviews() {
   var container = document.getElementById('galeriPhotoPreview');
   container.innerHTML = selectedGaleriPhotos.map(function(photo, index) {
-    return '<div style="position:relative;width:90px;height:90px"><img src="' + photo.dataUrl + '" alt="Preview" style="width:100%;height:100%;object-fit:cover;border-radius:8px"><button type="button" onclick="removeSelectedGaleriPhoto(' + index + ')" style="position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:22px;height:22px;background:#333;color:#fff;cursor:pointer">×</button></div>';
+    return '<div style="position:relative;width:90px;height:90px">' + (photo.isPdf ? '<div class="pdf-preview">PDF</div>' : '<img src="' + photo.dataUrl + '" alt="Preview" style="width:100%;height:100%;object-fit:cover;border-radius:8px">') + '<button type="button" onclick="removeSelectedGaleriPhoto(' + index + ')" style="position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:22px;height:22px;background:#333;color:#fff;cursor:pointer">×</button></div>';
   }).join('');
 }
 function removeSelectedGaleriPhoto(index) { selectedGaleriPhotos.splice(index, 1); renderGaleriPhotoPreviews(); }

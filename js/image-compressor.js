@@ -11,6 +11,7 @@ var ImageCompressor = {
   quality: 0.8,
   mimeType: 'image/webp',
   allowedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
+  isPdf: function(file) { return file && file.type === 'application/pdf'; },
   maxFileSize: 10 * 1024 * 1024,
   validate: function(file) {
     if (!file) return 'File tidak ditemukan.';
@@ -25,6 +26,16 @@ var ImageCompressor = {
     return w >= h ? { w: this.maxDimension, h: Math.max(1, Math.round(this.maxDimension / ratio)) } : { w: Math.max(1, Math.round(this.maxDimension * ratio)), h: this.maxDimension };
   },
   compress: function(file) {
+    if (this.isPdf(file)) {
+      if (!file.size) return Promise.reject(new Error('File kosong (0 byte).'));
+      if (file.size > this.maxFileSize) return Promise.reject(new Error('Ukuran file melebihi 10 MB.'));
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onerror = function() { reject(new Error('Gagal membaca file.')); };
+        reader.onload = function(evt) { resolve({ dataUrl: evt.target.result, mimeType: 'application/pdf', size: file.size, originalSize: file.size, compressed: false, isPdf: true }); };
+        reader.readAsDataURL(file);
+      });
+    }
     var self = this, err = this.validate(file);
     if (err) return Promise.reject(new Error(err));
     return new Promise(function(resolve, reject) {

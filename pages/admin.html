@@ -93,8 +93,8 @@
             </div>
             <div class="form-group">
               <label>Foto Warta</label>
-              <input type="file" id="wartaPhotoFile" accept="image/jpeg,image/png,image/webp" class="file-input" hidden>
-              <label for="wartaPhotoFile" class="file-input-label">Pilih foto warta</label>
+              <input type="file" id="wartaPhotoFile" accept="image/jpeg,image/png,image/webp,application/pdf" class="file-input" hidden>
+              <label for="wartaPhotoFile" class="file-input-label">Pilih gambar atau PDF warta</label>
               <div id="wartaPhotoPreview" class="photo-preview-grid"></div>
             </div>
             <button type="submit" class="btn-primary">Simpan Warta</button>
@@ -119,7 +119,7 @@
             </div>
             <div class="form-group">
               <label>Upload Berkas Renungan</label>
-              <input type="file" id="renunganImageFile" accept="image/jpeg,image/png,image/webp" class="file-input" hidden>
+              <input type="file" id="renunganImageFile" accept="image/jpeg,image/png,image/webp,application/pdf" class="file-input" hidden>
               <label for="renunganImageFile" class="file-input-label">📎 Pilih gambar atau PDF</label>
               <small style="color:var(--muted);display:block;margin-top:4px">Format JPG, PNG, atau WEBP; akan dikonversi ke WebP</small>
               <div id="renunganImagePreview" class="photo-preview-grid"></div>
@@ -207,8 +207,8 @@
             </div>
             <div class="form-group">
               <label>Foto Event (max 3)</label>
-              <input type="file" id="eventPhotos" accept="image/*" multiple class="file-input" hidden>
-              <label for="eventPhotos" class="file-input-label">📎 Pilih foto event</label>
+              <input type="file" id="eventPhotos" accept="image/*,application/pdf" multiple class="file-input" hidden>
+              <label for="eventPhotos" class="file-input-label">📎 Pilih gambar atau PDF event</label>
               <small style="color:var(--muted);display:block;margin-top:4px">Maksimal 3 foto. JPG/PNG/JPEG akan dikompres otomatis ke WebP sebelum disimpan.</small>
               <div id="eventPhotoPreview" class="photo-preview-grid"></div>
             </div>
@@ -311,8 +311,8 @@
             </div>
             <div class="form-group">
               <label>Foto Galeri (max 3)</label>
-              <input type="file" id="galeriPhotos" accept="image/*" multiple class="file-input" hidden>
-              <label for="galeriPhotos" class="file-input-label">Pilih foto galeri</label>
+              <input type="file" id="galeriPhotos" accept="image/*,application/pdf" multiple class="file-input" hidden>
+              <label for="galeriPhotos" class="file-input-label">Pilih gambar atau PDF galeri</label>
               <small style="color:var(--muted);display:block;margin-top:4px">Maksimal 3 foto. JPG/PNG/JPEG akan dikompres otomatis ke WebP sebelum disimpan.</small>
               <div id="galeriPhotoPreview" class="photo-preview-grid"></div>
             </div>
@@ -637,9 +637,9 @@
 
     async function saveWarta(e) {
       e.preventDefault();
-      if (!selectedWartaPhoto) { showToast('Silakan pilih foto warta', 'error'); return; }
+      if (!selectedWartaPhoto) { showToast('Silakan pilih gambar atau PDF warta', 'error'); return; }
       var button = e.target.querySelector('button[type="submit"]'); button.disabled = true;
-      try { var date = document.getElementById('wartaDate').value; var compressed = await ImageCompressor.compress(selectedWartaPhoto); var response = await fetch(GOOGLE_DRIVE_WARTA_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, photo: { data: compressed.dataUrl } }) }); if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status); var result = await response.json(); if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Warta ke Google Drive gagal.'); await DB.add('warta', { title: document.getElementById('wartaTitle').value.trim(), date: date, photo_name: result.photoUrl }); e.target.reset(); selectedWartaPhoto = null; document.getElementById('wartaPhotoPreview').innerHTML = ''; showToast('Warta tersimpan di Google Drive', 'success'); await renderAdminWarta(); } catch (error) { showToast('Gagal menyimpan warta: ' + error.message, 'error'); } finally { button.disabled = false; }
+      try { var date = document.getElementById('wartaDate').value, title = document.getElementById('wartaTitle').value.trim(); if (selectedWartaPhoto.type === 'application/pdf') { var pdfUrl = await DB.upload('warta', DB.filename(selectedWartaPhoto.name, '.pdf'), selectedWartaPhoto, 'application/pdf'); await DB.add('warta', { title: title, date: date, pdf_url: pdfUrl, pdf_name: selectedWartaPhoto.name }); } else { var compressed = await ImageCompressor.compress(selectedWartaPhoto); var response = await fetch(GOOGLE_DRIVE_WARTA_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, photo: { data: compressed.dataUrl } }) }); if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status); var result = await response.json(); if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Warta ke Google Drive gagal.'); await DB.add('warta', { title: title, date: date, photo_name: result.photoUrl }); } e.target.reset(); selectedWartaPhoto = null; document.getElementById('wartaPhotoPreview').innerHTML = ''; showToast('Warta tersimpan', 'success'); await renderAdminWarta(); } catch (error) { showToast('Gagal menyimpan warta: ' + error.message, 'error'); } finally { button.disabled = false; }
     }
 
     async function renderAdminRenungan() {
@@ -655,9 +655,9 @@
 
     async function saveRenungan(e) {
       e.preventDefault();
-      if (!selectedRenunganFile || selectedRenunganFile.type === 'application/pdf') { showToast('Silakan pilih gambar renungan', 'error'); return; }
+      if (!selectedRenunganFile) { showToast('Silakan pilih gambar atau PDF renungan', 'error'); return; }
       var button = e.target.querySelector('button[type="submit"]'); button.disabled = true;
-      try { var date = document.getElementById('renunganDate').value; var compressed = await ImageCompressor.compress(selectedRenunganFile); var response = await fetch(GOOGLE_DRIVE_RENUNGAN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, photo: { data: compressed.dataUrl } }) }); if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status); var result = await response.json(); if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Renungan ke Google Drive gagal.'); await DB.add('renungan', { date: date, image_url: result.photoUrl, image_name: result.fileName || '' }); e.target.reset(); selectedRenunganFile = null; document.getElementById('renunganImagePreview').innerHTML = ''; showToast('Renungan tersimpan di Google Drive', 'success'); await renderAdminRenungan(); } catch (error) { showToast('Gagal menyimpan renungan: ' + error.message, 'error'); } finally { button.disabled = false; }
+      try { var date = document.getElementById('renunganDate').value; if (selectedRenunganFile.type === 'application/pdf') { var pdfUrl = await DB.upload('renungan', DB.filename(selectedRenunganFile.name, '.pdf'), selectedRenunganFile, 'application/pdf'); await DB.add('renungan', { date: date, image_url: pdfUrl, image_name: selectedRenunganFile.name }); } else { var compressed = await ImageCompressor.compress(selectedRenunganFile); var response = await fetch(GOOGLE_DRIVE_RENUNGAN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, photo: { data: compressed.dataUrl } }) }); if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status); var result = await response.json(); if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Renungan ke Google Drive gagal.'); await DB.add('renungan', { date: date, image_url: result.photoUrl, image_name: result.fileName || '' }); } e.target.reset(); selectedRenunganFile = null; document.getElementById('renunganImagePreview').innerHTML = ''; showToast('Renungan tersimpan', 'success'); await renderAdminRenungan(); } catch (error) { showToast('Gagal menyimpan renungan: ' + error.message, 'error'); } finally { button.disabled = false; }
     }
 
     async function renderAdminJadwal() {
@@ -784,11 +784,12 @@
       Promise.all(files.map(function(file) {
         return ImageCompressor.compress(file).then(function(result) {
           selectedEventPhotos.push({
-            name: file.name.replace(/\.[^.]+$/, '') + '.webp',
+            name: file.name.replace(/\.[^.]+$/, '') + (result.isPdf ? '.pdf' : '.webp'),
             data: result.dataUrl,
             size: result.size,
             originalSize: result.originalSize,
-            compressed: result.compressed
+            compressed: result.compressed,
+            isPdf: result.isPdf || false
           });
         }).catch(function(error) {
           showToast(file.name + ': ' + error.message, 'error');
@@ -834,7 +835,7 @@
       preview.innerHTML = '';
       if (!selectedWartaPhoto) return;
       var reader = new FileReader();
-      reader.onload = function(evt) { preview.innerHTML = '<div class="photo-preview-item"><img src="' + evt.target.result + '" alt="Preview foto warta"></div>'; };
+      reader.onload = function(evt) { preview.innerHTML = selectedWartaPhoto.type === 'application/pdf' ? '<div class="photo-preview-item"><div class="pdf-preview">PDF</div></div>' : '<div class="photo-preview-item"><img src="' + evt.target.result + '" alt="Preview foto warta"></div>'; };
       reader.readAsDataURL(selectedWartaPhoto);
     });
 
@@ -845,7 +846,8 @@
       selectedEventPhotos.forEach(function(photo, index) {
         var wrapper = document.createElement('div');
         wrapper.className = 'photo-preview-item';
-        wrapper.innerHTML = '<img src="' + photo.data + '" alt="Preview"><button type="button" class="photo-remove-btn" onclick="removeSelectedPhoto(' + index + ')">&times;</button><small style="display:block;font-size:10px;color:var(--muted);">' + formatBytes(photo.size) + '</small>';
+        wrapper.innerHTML = photo.isPdf ? '<div class="pdf-preview">PDF</div>' : '<img src="' + photo.data + '" alt="Preview">';
+        wrapper.innerHTML += '<button type="button" class="photo-remove-btn" onclick="removeSelectedPhoto(' + index + ')">&times;</button><small style="display:block;font-size:10px;color:var(--muted);">' + formatBytes(photo.size) + '</small>';
         container.appendChild(wrapper);
       });
     }
@@ -891,7 +893,7 @@
         location: document.getElementById('eventLocation').value,
         desc: document.getElementById('eventDesc').value,
         photos: selectedEventPhotos.map(function(p) {
-          return { name: p.name, data: p.data };
+          return { name: p.name, data: p.data, mimeType: p.isPdf ? 'application/pdf' : 'image/webp' };
         })
       };
 
@@ -963,7 +965,7 @@
       var oldValues = Array.prototype.map.call(container.querySelectorAll('.leader-name-input'), function(input) { return input.value; });
       var html = '';
       for (var i = 0; i < count; i++) {
-        html += '<div class="leader-person-field"><label for="leaderName' + i + '">Nama Lengkap ' + escapeHtml(position) + ' ' + (i + 1) + '</label><input class="leader-name-input" id="leaderName' + i + '" type="text" required maxlength="120" placeholder="Nama lengkap ' + escapeHtml(position) + ' ' + (i + 1) + '"><label class="file-input-label leader-photo-label" for="leaderPhoto' + i + '">Pilih foto</label><input id="leaderPhoto' + i + '" type="file" accept="image/jpeg,image/png,image/webp" class="file-input leader-photo-input" data-index="' + i + '" hidden><div id="leaderPhotoPreview' + i + '" class="photo-preview-grid leader-photo-preview"></div></div>';
+        html += '<div class="leader-person-field"><label for="leaderName' + i + '">Nama Lengkap ' + escapeHtml(position) + ' ' + (i + 1) + '</label><input class="leader-name-input" id="leaderName' + i + '" type="text" required maxlength="120" placeholder="Nama lengkap ' + escapeHtml(position) + ' ' + (i + 1) + '"><label class="file-input-label leader-photo-label" for="leaderPhoto' + i + '">Pilih gambar atau PDF</label><input id="leaderPhoto' + i + '" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="file-input leader-photo-input" data-index="' + i + '" hidden><div id="leaderPhotoPreview' + i + '" class="photo-preview-grid leader-photo-preview"></div></div>';
       }
       container.innerHTML = html;
       container.querySelectorAll('.leader-name-input').forEach(function(input, i) { if (oldValues[i]) input.value = oldValues[i]; });
@@ -976,7 +978,7 @@
       preview.innerHTML = '';
       if (!input.files[0]) return;
       var reader = new FileReader();
-      reader.onload = function(evt) { preview.innerHTML = '<div class="photo-preview-item"><img src="' + evt.target.result + '" alt="Preview foto pengurus"></div>'; };
+      reader.onload = function(evt) { preview.innerHTML = input.files[0].type === 'application/pdf' ? '<div class="photo-preview-item"><div class="pdf-preview">PDF</div></div>' : '<div class="photo-preview-item"><img src="' + evt.target.result + '" alt="Preview foto pengurus"></div>'; };
       reader.readAsDataURL(input.files[0]);
     }
 
@@ -993,8 +995,8 @@
           if (photo) {
             var compressed = await ImageCompressor.compress(photo);
             var blob = await (await fetch(compressed.dataUrl)).blob();
-            photoName = DB.filename(photo.name, '.webp');
-            photoUrl = await DB.upload('kepemimpinan', photoName, blob, 'image/webp');
+            photoName = DB.filename(photo.name, compressed.isPdf ? '.pdf' : '.webp');
+            photoUrl = await DB.upload('kepemimpinan', photoName, blob, compressed.isPdf ? 'application/pdf' : 'image/webp');
           }
           await DB.add('kepemimpinan', { name: names[i], position: position, photo_url: photoUrl, photo_name: photoName, sort_order: i, is_active: true });
         }
@@ -1083,4 +1085,3 @@
   </script>
 </body>
 </html>
-
