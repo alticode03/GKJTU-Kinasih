@@ -92,8 +92,8 @@ async function loadInformasi() {
       content.append(title, date);
       var actions = document.createElement('div');
       actions.style.cssText = 'display:flex;gap:.5rem;';
-      var edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn-soft'; edit.textContent = 'Edit'; edit.addEventListener('click', function() { editInformasi(item.id); });
-      var remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn-soft'; remove.textContent = 'Hapus'; remove.style.color = '#8f432b'; remove.addEventListener('click', function() { deleteInformasi(item.id); });
+      var edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn-sm btn-soft'; edit.textContent = 'Edit'; edit.addEventListener('click', function() { editInformasi(item.id); });
+      var remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn-sm btn-danger'; remove.textContent = 'Hapus'; remove.addEventListener('click', function() { deleteInformasi(item.id); });
       actions.append(edit, remove); row.append(content, actions);
       container.appendChild(row);
     });

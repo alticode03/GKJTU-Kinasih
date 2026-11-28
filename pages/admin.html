@@ -144,9 +144,9 @@
               <div class="form-group">
                 <label>Gereja</label>
                 <div class="schedule-type-options">
-                  <label><input type="radio" name="jadwalChurch" value="gereja1" checked> Getas</label>
-                  <label><input type="radio" name="jadwalChurch" value="gereja2"> Genthan</label>
-                  <label><input type="radio" name="jadwalChurch" value="gereja3"> Kadirejo</label>
+                  <label><input type="radio" name="jadwalChurch" value="Getas" checked> Getas</label>
+                  <label><input type="radio" name="jadwalChurch" value="Genthan"> Genthan</label>
+                  <label><input type="radio" name="jadwalChurch" value="Kadirejo"> Kadirejo</label>
                 </div>
               </div>
               <div class="form-group">
@@ -563,7 +563,16 @@
       e.preventDefault();
       if (!selectedWartaPhoto) { showToast('Silakan pilih gambar atau PDF warta', 'error'); return; }
       var button = e.target.querySelector('button[type="submit"]'); button.disabled = true;
-      try { var date = document.getElementById('wartaDate').value, title = document.getElementById('wartaTitle').value.trim(); if (selectedWartaPhoto.type === 'application/pdf') { var reader = new FileReader(); var dataUrl = await new Promise(function(resolve, reject) { reader.onload = function() { resolve(reader.result); }; reader.onerror = reject; reader.readAsDataURL(selectedWartaPhoto); }); var response = await fetch(GOOGLE_DRIVE_WARTA_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, photo: { data: dataUrl, name: selectedWartaPhoto.name, mimeType: 'application/pdf' } }) }); if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status); var result = await response.json(); if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Warta ke Google Drive gagal.'); await DB.add('warta', { title: title, date: date, photo_url: result.photoUrl, photo_name: result.fileName || selectedWartaPhoto.name }); } e.target.reset(); selectedWartaPhoto = null; document.getElementById('wartaPhotoPreview').innerHTML = ''; showToast('Warta tersimpan', 'success'); await renderAdminWarta(); } catch (error) { showToast('Gagal menyimpan warta: ' + error.message, 'error'); } finally { button.disabled = false; }
+      try {
+        var date = document.getElementById('wartaDate').value, title = document.getElementById('wartaTitle').value.trim();
+        var dataUrl = selectedWartaPhoto.type === 'application/pdf' ? await new Promise(function(resolve, reject) { var reader = new FileReader(); reader.onload = function() { resolve(reader.result); }; reader.onerror = reject; reader.readAsDataURL(selectedWartaPhoto); }) : (await ImageCompressor.compress(selectedWartaPhoto)).dataUrl;
+        var response = await fetch(GOOGLE_DRIVE_WARTA_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, photo: { data: dataUrl, name: selectedWartaPhoto.name, mimeType: selectedWartaPhoto.type || 'image/webp' } }) });
+        if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status);
+        var result = await response.json();
+        if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Warta ke Google Drive gagal.');
+        await DB.add('warta', { title: title, date: date, pdf_url: result.photoUrl, pdf_name: result.fileName || selectedWartaPhoto.name });
+        e.target.reset(); selectedWartaPhoto = null; document.getElementById('wartaPhotoPreview').innerHTML = ''; showToast('Warta tersimpan', 'success'); await renderAdminWarta();
+      } catch (error) { showToast('Gagal menyimpan warta: ' + error.message, 'error'); } finally { button.disabled = false; }
     }
 
     async function renderAdminRenungan() {
@@ -581,7 +590,16 @@
       e.preventDefault();
       if (!selectedRenunganFile) { showToast('Silakan pilih gambar atau PDF renungan', 'error'); return; }
       var button = e.target.querySelector('button[type="submit"]'); button.disabled = true;
-      try { var date = document.getElementById('renunganDate').value, title = document.getElementById('renunganTitle').value.trim(); if (selectedRenunganFile.type === 'application/pdf') { var pdfUrl = await DB.upload('renungan', DB.filename(selectedRenunganFile.name, '.pdf'), selectedRenunganFile, 'application/pdf'); await DB.add('renungan', { title: title, date: date, image_url: pdfUrl, image_name: selectedRenunganFile.name }); } else { var compressed = await ImageCompressor.compress(selectedRenunganFile); var response = await fetch(GOOGLE_DRIVE_RENUNGAN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, title: title, photo: { data: compressed.dataUrl } }) }); if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status); var result = await response.json(); if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Renungan ke Google Drive gagal.'); await DB.add('renungan', { title: title, date: date, image_url: result.photoUrl, image_name: result.fileName || '' }); } e.target.reset(); selectedRenunganFile = null; document.getElementById('renunganImagePreview').innerHTML = ''; showToast('Renungan tersimpan', 'success'); await renderAdminRenungan(); } catch (error) { showToast('Gagal menyimpan renungan: ' + error.message, 'error'); } finally { button.disabled = false; }
+      try {
+        var date = document.getElementById('renunganDate').value, title = document.getElementById('renunganTitle').value.trim();
+        var dataUrl = selectedRenunganFile.type === 'application/pdf' ? await new Promise(function(resolve, reject) { var reader = new FileReader(); reader.onload = function() { resolve(reader.result); }; reader.onerror = reject; reader.readAsDataURL(selectedRenunganFile); }) : (await ImageCompressor.compress(selectedRenunganFile)).dataUrl;
+        var response = await fetch(GOOGLE_DRIVE_RENUNGAN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ date: date, title: title, photo: { data: dataUrl, name: selectedRenunganFile.name, mimeType: selectedRenunganFile.type || 'image/webp' } }) });
+        if (!response.ok) throw new Error('Google Drive merespons HTTP ' + response.status);
+        var result = await response.json();
+        if (result.status !== 'success' || !result.photoUrl) throw new Error(result.message || 'Upload Renungan ke Google Drive gagal.');
+        await DB.add('renungan', { title: title, date: date, image_url: result.photoUrl, image_name: result.fileName || selectedRenunganFile.name });
+        e.target.reset(); selectedRenunganFile = null; document.getElementById('renunganImagePreview').innerHTML = ''; showToast('Renungan tersimpan', 'success'); await renderAdminRenungan();
+      } catch (error) { showToast('Gagal menyimpan renungan: ' + error.message, 'error'); } finally { button.disabled = false; }
     }
 
     async function renderAdminJadwal() {
@@ -590,7 +608,7 @@
       items.forEach(function(item) {
         var scheduleType = item.type === 'khusus' ? 'Ibadah Khusus' : 'Ibadah Rutin';
         var scheduleDate = item.type === 'khusus' ? ' • ' + (item.date || '-') : '';
-        var churchLabel = item.church === 'gereja1' ? 'GKJTU Kinasih Genthan' : item.church === 'gereja2' ? 'GKJTU Kinasih Getas' : item.church === 'gereja3' ? 'GKJTU Kinasih Kadirejo' : item.church || '-';
+        var churchLabel = item.location || '-';
         html += '<div class="admin-item"><div><strong>' + escapeHtml(item.name) + '</strong> <span style="color:var(--muted); font-size:.85rem;">(' + escapeHtml(churchLabel) + ' • ' + scheduleType + scheduleDate + ' • ' + escapeHtml(item.time) + ')</span></div><button class="btn-sm btn-danger" onclick="deleteItem(\'jadwal\',\'' + item.id + '\')">Hapus</button></div>';
       });
       document.getElementById('adminJadwalList').innerHTML = html || '<p style="color:var(--muted);">Belum ada data jadwal.</p>';
@@ -599,7 +617,7 @@
     async function saveJadwal(e) {
       e.preventDefault();
       var type = document.querySelector('input[name="jadwalType"]:checked').value;
-      var church = document.querySelector('input[name="jadwalChurch"]:checked').value;
+      var location = document.querySelector('input[name="jadwalChurch"]:checked').value;
       var dateValue = document.getElementById('jadwalDate').value;
       if (type === 'khusus' && !dateValue) {
         showToast('Silakan pilih tanggal ibadah khusus', 'error');
@@ -610,11 +628,10 @@
       var item = {
         name: document.getElementById('jadwalName').value,
         type: type,
-        church: church,
         date: type === 'khusus' ? dateValue : null,
         day: type === 'khusus' && dateObj ? dayNames[dateObj.getDay()] : 'Rutin',
         time: document.getElementById('jadwalTime').value,
-        location: document.getElementById('jadwalLocation').value
+        location: location || document.getElementById('jadwalLocation').value
       };
       await DB.add('jadwal', item);
       e.target.reset();
